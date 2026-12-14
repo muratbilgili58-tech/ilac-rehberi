@@ -122,6 +122,7 @@ textarea.fi{min-height:120px}
 }
 @media(max-width:600px){table{font-size:14px}}
 #bPro,[data-photo],[data-repro]{display:none!important}
+#bN,#bD,.cam,[data-edit],[data-new],[data-save],[data-merge],[data-assign]{display:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -167,7 +168,7 @@ textarea.fi{min-height:120px}
 
 <footer class="pad">
  <p><b>Önemli:</b> Bu uygulama bilgilendirme amaçlıdır. Muadil değişimi eczacı ve hekim kararıdır. Yardımcı maddeler üreticiye, seriye ve zamana göre değişebilir; her zaman kutudaki güncel prospektüsü veya TİTCK KÜB/KT kaydını kontrol edin.</p>
- <p>Renkli risk etiketleri genel bilgilendirmedir, resmi reçete rengi değildir (yalnızca Xanax için yeşil reçete belirtildi). Hazır gelen kayıtlar Türkiye piyasasında yaygın bilinen ürünlerden derlendi; bir kısmının 2026 fiyat listelerinde yer aldığı kontrol edildi, tamamı TİTCK listesiyle tek tek doğrulanmadı: orijinal ürünlerin katkı listeleri ürün bilgilerine (KÜB) göre girildi ve Türkiye ambalajıyla doğrulanmadı; jeneriklerin katkıları boş bırakıldı. Kendi kayıtlarınızı ekleyip düzeltebilirsiniz, yalnızca bu cihazda saklanır.</p>
+ <p>Renkli risk etiketleri genel bilgilendirmedir, resmi reçete rengi değildir (yalnızca Xanax için yeşil reçete belirtildi). Hazır gelen kayıtlar Türkiye piyasasında yaygın bilinen ürünlerden derlendi; bir kısmının 2026 fiyat listelerinde yer aldığı kontrol edildi, tamamı TİTCK listesiyle tek tek doğrulanmadı: orijinal ürünlerin katkı listeleri ürün bilgilerine (KÜB) göre girildi ve Türkiye ambalajıyla doğrulanmadı; jeneriklerin katkıları boş bırakıldı.</p>
 </footer>
 
 <dialog id="dH"><div class="dc">
@@ -643,7 +644,7 @@ Yozgat:Merkez,Akdağmadeni,Aydıncık,Boğazlıyan,Çandır,Çayıralan,Çekerek
 Zonguldak:Merkez,Alaplı,Çaycuma,Devrek,Ereğli,Gökçebey,Kilimli,Kozlu`.split('\n').map(l=>{const[i,r]=l.split(':');return[i,r.split(',')]});
 
 const LS={get(k,d){try{const v=localStorage.getItem('ecz1.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ecz1.'+k,JSON.stringify(v))}catch(e){}}};
-let custom=LS.get('custom',[]),del=LS.get('del',[]),hass=LS.get('hass',[]),barmap=LS.get('bar',{}),cur=null,q='',D=[],editing=null,scanInfo=null,ph=null,pendingBar='';
+let custom=[],del=[],hass=LS.get('hass',[]),barmap={},cur=null,q='',D=[],editing=null,scanInfo=null,ph=null,pendingBar='';
 const barsOf=id=>Object.keys(barmap).filter(k=>barmap[k]===id);
 
 const akId=tr=>{const n=nrm(tr).trim();for(const k in AK)if(nrm(AK[k][0])===n||nrm(AK[k][1])===n)return k;return 'u-'+n.replace(/[^a-z0-9]+/g,'-')};
@@ -671,7 +672,7 @@ function list(){
  $('#cnt').textContent=r.length+' ilaç';
  $('#hs').textContent=hass.length?hass.length+' hassasiyet seçili':'';
  $('#res').innerHTML=qInfo(w,r)+r.map(d=>{const c=compat(d);return`<button class="it${cur&&cur.id===d.id?' on':''}" data-id="${esc(d.id)}"><span class="dot ${c.c}" title="${esc(c.t)}"></span><span><b>${esc(d.ad)}</b> <small>${esc(d.form)}</small><br><span class="sub">${esc(etTxt(d))} · ${esc((GR[d.grp]||GR.diger)[0])}</span> ${rkPill(d)}</span></button>`}).join('')
-  ||`<p class="empty">Sonuç yok.</p><button class="btn" data-new="1">“${esc(q)}” adıyla yeni ilaç ekle</button>`;
+  ||`<p class="empty">Sonuç yok.</p>`;
 }
 function qInfo(w,r){
  if(!w.length||!r.length)return'';
@@ -719,7 +720,7 @@ function det(){
  <div class="ealt">
  <h3>Elinizde yoksa</h3>
  <h3>Birebir muadiller <small>aynı etken madde, aynı miktar</small></h3>
- ${eq.length?`<div class="alts">${eq.map(altCard).join('')}</div>`:'<p class="empty">Listede birebir muadil yok. Bildiğiniz muadili “+ Yeni ilaç” ile ekleyebilirsiniz.</p>'}
+ ${eq.length?`<div class="alts">${eq.map(altCard).join('')}</div>`:'<p class="empty">Listede birebir muadil yok. </p>'}
  ${ds.length?`<h3>Aynı etken madde, farklı miktar <small>doz ayarı gerekir</small></h3><div class="alts">${ds.map(altCard).join('')}</div>`:''}
  ${gr.length?`<h3>Aynı gruptan alternatifler</h3><p class="warn">Farklı etken maddedir; doz, etkileşim ve yan etkiler değişir. Yalnızca hekim onayıyla değiştirilir.</p><div class="alts">${gr.map(altCard).join('')}</div>`:''}
  </div>`;
