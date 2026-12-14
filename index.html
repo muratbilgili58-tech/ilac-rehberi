@@ -28,7 +28,17 @@ header.top{background:var(--red);color:var(--redt);padding-top:max(18px,env(safe
 .top p{margin:0 0 14px;opacity:.92;max-width:60ch}
 .top svg{position:absolute;right:-30px;top:-10px;width:300px;opacity:.95;z-index:0}
 .srow{display:flex;gap:8px;flex-wrap:wrap}
-#q{flex:1 1 240px;height:50px;border:0;border-radius:12px;padding:0 16px;font-size:17px;background:#fff;color:#16181d}
+.tools{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.tools .tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;white-space:nowrap;font-size:15px}
+.tools .cam{margin-top:0}
+.top .tools svg{position:static;width:18px;height:18px;flex:none;opacity:1}
+.lh{margin:16px 4px 6px;font-size:14px;font-weight:700;color:var(--mut)}
+.et{margin:4px 0 0;font-size:17px;line-height:1.6}
+.fold{border-top:1px solid var(--line);margin-top:10px}.fold>summary{font-size:16px;font-weight:600;color:var(--ink);min-height:48px}
+.fold[open]>summary{margin-bottom:4px}
+.lnk.more{display:block;margin:12px 0 4px;font-size:16px}
+.halk{padding:14px 18px}
+.menu{display:flex;flex-direction:column;gap:8px}.menu .btn{width:100%;justify-content:flex-start;min-height:52px;font-size:17px}
+#q{width:100%;display:block;height:52px;border:0;border-radius:12px;padding:0 16px;font-size:17px;background:#fff;color:#16181d}
 .tb{height:50px;border-radius:12px;border:1.5px solid rgba(255,255,255,.65);background:transparent;color:#fff;padding:0 14px;font-weight:600}
 .tb.on{background:#fff;color:var(--red);border-color:#fff}
 .cam{margin-top:8px}
@@ -136,7 +146,7 @@ textarea.fi{min-height:120px}
 }
 @media(max-width:600px){table{font-size:14px}}
 #bPro,[data-photo],[data-repro]{display:none!important}
-#bN,#bD,.cam,[data-edit],[data-new],[data-save],[data-merge],[data-assign]{display:none!important}
+#bN,#bD,#bM,.cam,[data-edit],[data-new],[data-save],[data-merge],[data-assign]{display:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -155,17 +165,13 @@ textarea.fi{min-height:120px}
  </svg>
  <div class="in">
   <h1>İlaç muadil rehberi</h1>
-  <p>Ticari ad, etken madde, Latince ad ya da şikâyet yazın: halk dilindeki kullanımı, içeriği ve elde yoksa verilebilecek muadilleri görün.</p>
-  <div class="srow">
-   <input id="q" type="search" placeholder="Örn. Augmentin, parasetamol, mide koruyucu" autocomplete="off" aria-label="İlaç ara">
-   <button class="tb" id="bH" type="button">Hassasiyetler</button>
-   <button class="tb" id="bE" type="button">EKG</button>
-   <button class="tb" id="bN" type="button">+ Yeni ilaç</button>
-   <button class="tb" id="bD" type="button">Veri</button>
-  </div>
-  <div class="srow cam">
-   <button class="cb" id="bBar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M6 5v14M8 5v14M11 5v14M14 5v14M16 5v14M19 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg>Barkod / karekod okut</button>
-   <button class="cb" id="bPro" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 10h7M9 14h7M9 18h4" stroke="currentColor" stroke-width="1.8"/></svg>Prospektüs fotoğrafı</button>
+  <p>İlaç adı, etken madde ya da şikâyet yazın.</p>
+  <input id="q" type="search" placeholder="Örn. Parol, Jardiance, mide koruyucu" autocomplete="off" aria-label="İlaç ara">
+  <div class="srow tools">
+   <button class="tb cam" id="bBar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M6 5v14M8 5v14M11 5v14M14 5v14M16 5v14M19 5v14M21 5v14" stroke="currentColor" stroke-width="1.6"/></svg>Barkod</button>
+   <button class="tb" id="bE" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2-5 3 11 3-8 2 2h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>EKG</button>
+   <button class="tb" id="bH" type="button">Hassasiyet</button>
+   <button class="tb" id="bM" type="button" aria-label="Diğer işlemler">Diğer</button>
   </div>
   <input type="file" id="fBar" accept="image/*" hidden>
   <input type="file" id="fPro" accept="image/*" multiple hidden>
@@ -175,16 +181,24 @@ textarea.fi{min-height:120px}
 <main class="pad">
  <section id="list" aria-label="İlaç listesi">
   <div class="meta"><span id="cnt"></span><span id="hs"></span></div>
-  <div class="leg"><span><span class="rk g">Yeşil</span>reçetesiz</span><span><span class="rk o">Turuncu</span>reçeteli</span><span><span class="rk r">Kırmızı</span>reçeteli, yüksek risk</span></div>
   <div id="res"></div>
  </section>
  <section id="det" aria-live="polite"></section>
 </main>
 
 <footer class="pad">
- <p><b>Önemli:</b> Bu uygulama bilgilendirme amaçlıdır. Muadil değişimi eczacı ve hekim kararıdır. Yardımcı maddeler üreticiye, seriye ve zamana göre değişebilir; her zaman kutudaki güncel prospektüsü veya TİTCK KÜB/KT kaydını kontrol edin.</p>
- <p>Renkli risk etiketleri genel bilgilendirmedir, resmi reçete rengi değildir (yalnızca Xanax için yeşil reçete belirtildi). Hazır gelen kayıtlar Türkiye piyasasında yaygın bilinen ürünlerden derlendi; bir kısmının 2026 fiyat listelerinde yer aldığı kontrol edildi, tamamı TİTCK listesiyle tek tek doğrulanmadı: orijinal ürünlerin katkı listeleri ürün bilgilerine (KÜB) göre girildi ve Türkiye ambalajıyla doğrulanmadı; jeneriklerin katkıları boş bırakıldı.</p>
+ <p><b>Önemli:</b> Bilgilendirme amaçlıdır; muadil değişimi eczacı ve hekim kararıdır. Renkli risk etiketleri genel bilgidir, resmi reçete rengi değildir. Hazır kayıtlar ve katkı listeleri tek tek doğrulanmadı; her zaman kutudaki prospektüse bakın.</p>
 </footer>
+
+<dialog id="dM"><div class="dc">
+ <h2>Diğer</h2>
+ <div class="menu">
+  <button class="btn" type="button" id="bPro">Prospektüs fotoğrafından ilaç tanı</button>
+  <button class="btn" type="button" id="bN">+ Yeni ilaç ekle</button>
+  <button class="btn" type="button" id="bD">Veri yedeği ve iPhone'a ekleme</button>
+ </div>
+ <div class="dl"><button class="btn pri" type="button" id="mOk">Kapat</button></div>
+</div></dialog>
 
 <dialog id="dH"><div class="dc">
  <h2>Hassasiyetler</h2>
@@ -748,24 +762,27 @@ function ttFor(d){
  const ks=[dz((String(d.form).match(/[\d.,]+\s*(mg|mcg|g|ml|iu)\b/i)||[''])[0]),d.et[0]?dz(d.et[0].d):''].filter(Boolean);
  for(const k of ks){const m=c.find(x=>ttDz(x).replace(/\s/g,'').startsWith(k));if(m)return m}
  return c[0]}
-const ttRow=x=>`<button class="it" data-tt="${x.i}"><span><b>${esc(x.ad)}</b><br><span class="sub">${esc(x.e)}${x.b?' · '+esc(x.b):''}</span></span></button>`;
+/* Sade satırlar: kutu adedi ayrımı yok, her ürün bir kez */
+const ttTc=s=>/[a-zçğıöşü]/.test(s)?s:s.toLocaleLowerCase('tr').replace(/(^|[\s(\/-])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('tr')).replace(/(\d\s*)(Mg|Ml|Mcg|G)\b/g,(m,a,b)=>a+b.toLowerCase()).replace(/\b(Iv|Sr|Xr|Xl|Cr|Mr|Sdk|Bid)\b/g,x=>x.toUpperCase());
+const ttNm=y=>ttTc(y.ad).replace(/\s*[,(][^,(]*\d[^,(]*\)?\s*$/,'').replace(/\s*,\s*$/,'');
+const ttUniq=(a,skip)=>{const s=new Set(skip||[]);return a.filter(y=>{const k=ttBase(y);if(s.has(k))return false;s.add(k);return true})};
+const ttRow=x=>`<button class="it" data-tt="${x.i}"><span><b>${esc(ttNm(x))}</b><br><span class="sub">${esc(x.e)}</span></span></button>`;
+const fold=(t,n,body)=>n?`<details class="fold"><summary>${esc(t)} (${n})</summary>${body}</details>`:'';
 function ttDet(x){
  const g=ttGroup(x),el=$('#det'),dm=D.find(d=>barsOf(d.id).includes(x.b))||D.find(d=>{const a=nrm(d.ad);return ttAn(x)===a||ttAn(x).startsWith(a+' ')});
  const s=scanInfo&&scanInfo.g13===x.b?scanInfo:null,ex=s&&expInfo(s.exp);
+ const eq=ttUniq(g.eq,[ttBase(x)]),oth=ttUniq(g.oth),cmb=ttUniq(g.cmb);
  el.innerHTML=`<button class="btn back" data-back="1">← Liste</button>
  ${s?`<div class="strip">Okutulan kutu: <b>${esc(s.g13)}</b>${ex?` · SKT <b>${esc(ex.t)}</b>${ex.past?'<span class="bd bad">Miadı geçmiş</span>':''}`:''}${s.lot?` · Parti <b>${esc(s.lot)}</b>`:''}</div>`:''}
- <h2>${esc(x.ad)}</h2>
- <table><tbody><tr><th>Etken madde</th><td><b>${esc(x.e)}</b></td></tr>
- ${ttDz(x)?`<tr><th>Doz</th><td>${esc(ttDz(x))}</td></tr>`:''}${ttForm(x)?`<tr><th>Form</th><td>${esc(ttForm(x))}${ttRel(x)?' ('+ttRel(x)+')':''}</td></tr>`:''}
- ${x.atc?`<tr><th>ATC kodu</th><td>${esc(x.atc)}</td></tr>`:''}${x.b?`<tr><th>Barkod</th><td>${esc(x.b)}</td></tr>`:''}</tbody></table>
- ${dm?`<p class="note">Bu ilaç programın kendi listesinde de var: <button class="lnk" data-id="${esc(dm.id)}">${esc(dm.ad)} ${esc(dm.form)} — halk dilinde kullanım, risk ve katkı maddeleri →</button></p>`:''}
- <div class="acts"><a class="btn" href="https://www.titck.gov.tr/kubkt" target="_blank" rel="noopener">TİTCK prospektüs ara</a><button class="btn pri" data-find="t${x.i}">Nereden bulurum?</button></div>
+ <h2>${esc(ttNm(x))}</h2>
+ <p class="form"><b>${esc(x.e)}</b>${ttRel(x)?' · '+esc(ttRel(x)):''}</p>
+ <div class="acts">${dm?`<button class="btn" data-id="${esc(dm.id)}">Kullanımı ve riski</button>`:''}<button class="btn pri" data-find="t${x.i}">Nereden bulurum?</button></div>
  <div class="ealt">
- <h3>Birebir muadiller <small>aynı etken madde, aynı doz ve form</small></h3>
- ${g.eq.length?`<div class="ttl">${g.eq.map(ttRow).join('')}</div>`:'<p class="empty">Listede birebir muadil yok.</p>'}
- ${g.oth.length?`<h3>Aynı etken madde, farklı doz, form veya tuz <small>${g.oth.length} ürün</small></h3><p class="warn">Doz, salım şekli (ör. kontrollü salımlı) veya tuzu (ör. süksinat/tartarat) farklıdır; birebir değiştirilmez.</p><div class="ttl">${g.oth.map(ttRow).join('')}</div>`:''}
- ${g.cmb.length?`<details><summary>Bu etken maddeyi içeren kombine ilaçlar (${g.cmb.length})</summary><div class="ttl">${g.cmb.map(ttRow).join('')}</div></details>`:''}
- <p class="note">Kaynak: TİTCK Ruhsatlı Beşeri Tıbbi Ürünler Listesi${TTD.tarih?' ('+esc(TTD.tarih)+')':''}. Ruhsatı askıdaki ürünler gösterilmez; listede fiyat yoktur. Muadil eşleştirmesi ürün adındaki doz ve form bilgisinden otomatik yapılır, kutuyla kontrol edin.</p>
+ <h3>Birebir muadiller</h3>
+ ${eq.length?`<div class="ttl">${eq.map(ttRow).join('')}</div>`:'<p class="empty">Birebir muadil bulunamadı.</p>'}
+ ${fold('Aynı etken madde, farklı doz veya form',oth.length,`<p class="warn">Doz, salım şekli veya tuzu farklıdır; birebir değiştirilmez.</p><div class="ttl">${oth.map(ttRow).join('')}</div>`)}
+ ${fold('Bu etken maddeyi içeren kombine ilaçlar',cmb.length,`<div class="ttl">${cmb.map(ttRow).join('')}</div>`)}
+ <p class="note">Kaynak: TİTCK ruhsatlı ürünler listesi${TTD.tarih?' ('+esc(TTD.tarih)+')':''}${x.atc?' · ATC '+esc(x.atc):''}${x.b?' · barkod '+esc(x.b):''}. Eşleştirme ürün adındaki doza göre yapılır; kutuyla kontrol edin.</p>
  </div>`}
 function openTT(i,push){ttCur=ttLoad()[i]||null;cur=null;document.body.classList.toggle('sd',!!ttCur);list();det();if(push&&innerWidth<=820)scrollTo(0,0)}
 
@@ -774,9 +791,10 @@ function list(){
  const r=D.filter(d=>{const h=hay(d);return w.every(x=>h.includes(x))});
  $('#cnt').textContent=r.length+' ilaç';
  $('#hs').textContent=hass.length?hass.length+' hassasiyet seçili':'';
- const t=ttSearch(w),tn=60;
- $('#res').innerHTML=(qInfo(w,r)+r.map(d=>{const c=compat(d);return`<button class="it${cur&&cur.id===d.id?' on':''}" data-id="${esc(d.id)}"><span class="dot ${c.c}" title="${esc(c.t)}"></span><span><b>${esc(d.ad)}</b> <small>${esc(d.form)}</small><br><span class="sub">${esc(etTxt(d))} · ${esc((GR[d.grp]||GR.diger)[0])}</span> ${rkPill(d)}</span></button>`}).join('')
-  +(t.length?`<p class="sub" style="margin:14px 4px 6px"><b>Türkiye'deki tüm ilaçlar (TİTCK listesi)</b> · ${t.length} sonuç${t.length>tn?', ilk '+tn+' gösteriliyor; aramayı daraltın':''}. Dokunun, muadilleri açılsın.</p>`+t.slice(0,tn).map(x=>`<button class="it${ttCur===x?' on':''}" data-tt="${x.i}"><span><b>${esc(x.ad)}</b><br><span class="sub">${esc(x.e)}</span></span></button>`).join(''):''))
+ const hid=new Set(r.slice(0,20).map(d=>{const x=ttFor(d);return x&&ttBase(x)}).filter(Boolean));
+ const t=ttSearch(w).filter(x=>!hid.has(ttBase(x))),tn=60;
+ $('#res').innerHTML=(r.map(d=>{const c=compat(d);return`<button class="it${cur&&cur.id===d.id?' on':''}" data-id="${esc(d.id)}">${hass.length?`<span class="dot ${c.c}" title="${esc(c.t)}"></span>`:''}<span><b>${esc(d.ad)}</b> <small>${esc(d.form)}</small><br><span class="sub">${esc(grKisa(d))} · ${esc(etTxt(d))}</span></span></button>`}).join('')
+  +(t.length?`<p class="lh">Diğer ilaçlar (TİTCK listesi)${t.length>tn?' · ilk '+tn:''}</p>`+t.slice(0,tn).map(x=>`<button class="it${ttCur===x?' on':''}" data-tt="${x.i}"><span><b>${esc(ttNm(x))}</b><br><span class="sub">${esc(x.e)}</span></span></button>`).join(''):''))
   ||`<p class="empty">Sonuç yok.</p>`;
 }
 function qInfo(w,r){
@@ -788,16 +806,14 @@ function qInfo(w,r){
  <p class="sub">${esc(etTxt(d))} · ${esc(g[1])} · ${esc(d.form)}</p>
  ${rk.w[0]?`<p class="sub"><b>Dikkat:</b> ${esc(rk.w[0])}</p>`:''}
  <button class="lnk" data-id="${esc(d.id)}">Ayrıntılar ve muadiller →</button></div>`}
+const grKisa=d=>(GR[d.grp]||GR.diger)[0].replace(/\s*\(.*\)\s*/,'');
 function chips(k){
- if(!k||!k.length)return'<p class="warn">Katkı bilgisi girilmedi. Kutudaki prospektüsün “Yardımcı maddeler” bölümünden ekleyin.</p>';
+ if(!k||!k.length)return'<p class="sub">Katkı bilgisi girilmedi; kutudaki prospektüsün “Yardımcı maddeler” bölümüne bakın.</p>';
  return'<div class="chips">'+k.map(x=>{const t=hitTags(x),b=t.some(z=>hass.includes(z.id));return`<span class="ch${b?' bad':''}" title="${esc(t.map(z=>z.ad).join(', '))}">${esc(x)}</span>`}).join('')+'</div>';
 }
 function altCard(x){
- const c=compat(x),fl=(x.k||[]).filter(k=>hitTags(k).some(z=>hass.includes(z.id)));
- return`<article class="alt ${c.c}"><div class="hd"><button class="lnk" data-id="${esc(x.id)}">${esc(x.ad)}</button><span class="bd ${c.c}">${esc(c.t)}</span></div>
- <p class="sub">${esc(x.form)} ${rkPill(x)} · <button class="lnk" style="font-weight:600" data-find="${esc(x.id)}">Nereden bulurum?</button></p>
- <p>${x.et.map(e=>`${esc(e.tr)} <i class="sub">${esc(e.la)}</i> <b>${esc(e.d)}</b>`).join('<br>')}</p>
- ${x.k&&x.k.length?`<details><summary>Yardımcı maddeler (${x.k.length})${fl.length?' — '+esc(fl.join(', ')):''}</summary>${chips(x.k)}</details>`:'<p class="sub">Katkı bilgisi yok, prospektüsten kontrol edin.</p>'}</article>`;
+ const c=compat(x);
+ return`<button class="it" data-id="${esc(x.id)}">${hass.length?`<span class="dot ${c.c}" title="${esc(c.t)}"></span>`:''}<span><b>${esc(x.ad)}</b> <small>${esc(x.form)}</small><br><span class="sub">${esc(etTxt(x))}</span>${hass.length&&c.c==='bad'?` <span class="bd bad">${esc(c.t)}</span>`:''}</span></button>`;
 }
 const rank={ok:0,unk:1,bad:2};
 const sortC=a=>a.sort((p,r)=>rank[compat(p).c]-rank[compat(r).c]||p.ad.localeCompare(r.ad,'tr'));
@@ -811,27 +827,30 @@ function det(){
  const gr=sortC(D.filter(x=>x.grp===d.grp&&d.grp!=='diger'&&actKey(x)!==ak));
  const src=d.src==='photo'?'Bilgiler fotoğraftan okundu; kaydetmeden önce prospektüsle karşılaştırın.':d.src==='kub'?'Katkı listesi ürünün kısa ürün bilgisine (KÜB) göre girildi; Türkiye ambalajında farklı olabilir.':d.src==='user'?'Bu kaydı siz eklediniz veya düzelttiniz.':'';
  const bars=d.id==='tmp'?(d.bar||[]):barsOf(d.id);
- const tx=ttFor(d),tg=tx?ttGroup(tx):null,tc=tg?tg.eq.length+tg.oth.length:0;
+ const tx=ttFor(d),tg=tx?ttGroup(tx):null;
+ /* TİTCK birebir muadilleri: programda zaten olanlar ve aynı ürünün diğer kutuları çıkarılır */
+ const has=new Set([d,...eq].map(y=>nrm(y.ad)));
+ const teq=tg?ttUniq(tg.eq,[ttBase(tx)]).filter(y=>![...has].some(a=>ttAn(y)===a||ttAn(y).startsWith(a+' '))):[];
+ const toth=tg?ttUniq(tg.oth).length:0,bad=hass.length&&c.c==='bad';
  el.innerHTML=`<button class="btn back" data-back="1">← Liste</button>
  ${strip(d)}${banner(d)}
- <h2>${esc(d.ad)}</h2><p class="form">${esc(d.form)}</p>
- <div class="badges"><span class="bd">${d.rx?'Reçeteli':'Reçetesiz'}</span><span class="bd ${c.c}">${esc(c.t)}</span>${bars.map(b=>`<span class="bd">Barkod ${esc(b)}</span>`).join('')}</div>
- ${riskBox(d)}
- <div class="halk"><span>Halk arasında</span><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>
- <h3>Etken madde</h3>
- <table><thead><tr><th>Türkçe adı</th><th>Latince adı</th><th>Miktar</th></tr></thead><tbody>
- ${d.et.map(e=>`<tr><td>${esc(e.tr)}</td><td><i>${esc(e.la)}</i></td><td><b>${esc(e.d)}</b></td></tr>`).join('')}</tbody></table>
- <h3>Yardımcı (katkı) maddeler ${d.k?`<small>${d.k.length} madde</small>`:''}</h3>
- ${chips(d.k)}${src?`<p class="note">${esc(src)}</p>`:''}
- <div class="acts"><button class="btn" data-edit="1">Düzenle / katkı ekle</button><a class="btn" href="https://www.titck.gov.tr/kubkt" target="_blank" rel="noopener">TİTCK prospektüs ara</a><button class="btn pri" data-find="${esc(d.id)}">Nereden bulurum?</button></div>
+ <h2>${esc(d.ad)}</h2><p class="form">${esc(d.form)} ${rkPill(d)}</p>
+ ${bad?`<p class="warn"><b>${esc(c.t)}</b> — seçili hassasiyete uygun değil.</p>`:''}
+ <div class="halk"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>
+ ${riskOf(d).l==='g'&&!riskOf(d).w.length?'':riskBox(d)}
+ <p class="et">${d.et.map(e=>`${esc(e.tr)} <b>${esc(e.d)}</b> <i class="sub">${esc(e.la)}</i>`).join('<br>')}</p>
+ <div class="acts"><button class="btn pri" data-find="${esc(d.id)}">Nereden bulurum?</button></div>
  <div class="ealt">
- <h3>Elinizde yoksa</h3>
- ${tx?`<button class="btn pri" data-tt="${tx.i}" style="width:100%;margin:4px 0 10px">Türkiye'deki tüm muadiller: ${tg.eq.length} birebir${tg.oth.length?', '+tg.oth.length+' farklı doz/form':''} (TİTCK listesi) →</button>`:''}
- <h3>Birebir muadiller <small>aynı etken madde, aynı miktar</small></h3>
- ${eq.length?`<div class="alts">${eq.map(altCard).join('')}</div>`:'<p class="empty">Listede birebir muadil yok. </p>'}
- ${ds.length?`<h3>Aynı etken madde, farklı miktar <small>doz ayarı gerekir</small></h3><div class="alts">${ds.map(altCard).join('')}</div>`:''}
- ${gr.length?`<h3>Aynı gruptan alternatifler</h3><p class="warn">Farklı etken maddedir; doz, etkileşim ve yan etkiler değişir. Yalnızca hekim onayıyla değiştirilir.</p><div class="alts">${gr.map(altCard).join('')}</div>`:''}
- </div>`;
+ <h3>Birebir muadiller</h3>
+ ${eq.length||teq.length?`<div class="ttl">${eq.map(altCard).join('')}${teq.map(ttRow).join('')}</div>`:'<p class="empty">Birebir muadil bulunamadı.</p>'}
+ ${fold('Aynı etken madde, farklı miktar',ds.length,`<p class="warn">Doz ayarı gerekir.</p><div class="ttl">${ds.map(altCard).join('')}</div>`)}
+ ${tx&&toth?`<button class="lnk more" data-tt="${tx.i}">Türkiye'deki tüm doz ve formlar (${toth}) →</button>`:''}
+ ${fold('Farklı etken maddeli alternatifler',gr.length,`<p class="warn">Farklı etken maddedir; doz, etkileşim ve yan etkiler değişir. Yalnızca hekim onayıyla değiştirilir.</p><div class="ttl">${gr.map(altCard).join('')}</div>`)}
+ </div>
+ <details class="fold"${bad?' open':''}><summary>Katkı maddeleri${d.k?' ('+d.k.length+')':''} ve diğer bilgiler</summary>
+ ${chips(d.k)}${src?`<p class="note">${esc(src)}</p>`:''}${bars.length?`<p class="note">Barkod: ${esc(bars.join(', '))}</p>`:''}
+ <div class="acts"><button class="btn" data-edit="1">Düzenle / katkı ekle</button><a class="btn" href="https://www.titck.gov.tr/kubkt" target="_blank" rel="noopener">TİTCK prospektüs ara</a></div>
+ </details>`;
 }
 function strip(d){
  if(!scanInfo||scanInfo.id!==d.id)return'';
@@ -851,7 +870,7 @@ function render(){list();det()}
 
 /* Hassasiyet */
 function hDlg(){$('#hL').innerHTML=TAGS.map(t=>`<label class="ck"><input type="checkbox" value="${t.id}" ${hass.includes(t.id)?'checked':''}> <span>${esc(t.ad)}<br><small>${esc(t.n)}</small></span></label>`).join('');$('#dH').showModal()}
-function hSave(){hass=[...document.querySelectorAll('#hL input:checked')].map(i=>i.value);LS.set('hass',hass);$('#bH').classList.toggle('on',hass.length>0);$('#bH').textContent=hass.length?'Hassasiyetler ('+hass.length+')':'Hassasiyetler';render()}
+function hSave(){hass=[...document.querySelectorAll('#hL input:checked')].map(i=>i.value);LS.set('hass',hass);$('#bH').classList.toggle('on',hass.length>0);$('#bH').textContent=hass.length?'Hassasiyet ('+hass.length+')':'Hassasiyet';render()}
 
 /* Düzenle */
 function etRow(e){const r=document.createElement('div');r.className='er';
@@ -1128,6 +1147,9 @@ $('#hOk').addEventListener('click',()=>{hSave();$('#dH').close()});
 $('#hClr').addEventListener('click',()=>{document.querySelectorAll('#hL input').forEach(i=>i.checked=false)});
 $('#bN').addEventListener('click',()=>{pendingBar='';eDlg(null,'')});
 $('#bD').addEventListener('click',dDlg);
+$('#bM').addEventListener('click',()=>$('#dM').showModal());
+$('#mOk').addEventListener('click',()=>$('#dM').close());
+$('#dM .menu').addEventListener('click',()=>$('#dM').close(),true);
 $('#eAddEt').addEventListener('click',()=>etRow({}));
 $('#eCan').addEventListener('click',()=>$('#dE').close());
 $('#eDel').addEventListener('click',eDelete);
@@ -1152,7 +1174,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-id],[data-
  else if(s.abort&&abort)abort.abort()});
 
 build();
-$('#bH').classList.toggle('on',hass.length>0);$('#bH').textContent=hass.length?'Hassasiyetler ('+hass.length+')':'Hassasiyetler';
+$('#bH').classList.toggle('on',hass.length>0);$('#bH').textContent=hass.length?'Hassasiyet ('+hass.length+')':'Hassasiyet';
 cur=D.find(d=>d.id==='b1');
 if(innerWidth>820)document.body.classList.add('sd');
 render();
